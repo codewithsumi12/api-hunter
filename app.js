@@ -142,3 +142,149 @@ function displayRepositories() {
   }
 }
 
+async function handleSearch() {
+  const query = searchInput.value.trim();
+  if (query === "") {
+    showError("Please enter a search term.");
+    return;
+  }
+
+  hideError();
+  resultCount.textContent = "";
+  showLoading();
+
+  try {
+    await fetchRepositoryData(query);
+    hideLoading();
+    if (state.repositories.length === 0) {
+      resultsGrid.textContent = "";
+      resultCount.textContent = "";
+      showError("No repositories found. Try a different search term.");
+      return;
+    }
+    displayRepositories();
+  } catch (error) {
+    hideLoading();
+    resultsGrid.textContent = "";
+    resultCount.textContent = "";
+    if (error.message === "RATE_LIMIT") {
+      showError("API rate limit exceeded. Please wait a minute and try again.");
+    } else {
+      showError("Failed to fetch data. Please check your connection.");
+    }
+  }
+}
+
+// Phase 2 - Modal
+function formatDate(dateString) {
+  const date = new Date(dateString);
+  return date.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+}
+
+function openModal(repo) {
+  modalContent.textContent = "";
+
+  const head = document.createElement("div");
+  head.className = "modal-head";
+  const avatar = document.createElement("img");
+  avatar.className = "avatar";
+  avatar.src = repo.owner.avatar_url;
+  avatar.alt = repo.owner.login + " avatar";
+  const titleBox = document.createElement("div");
+  const name = document.createElement("h3");
+  name.className = "modal-name";
+  name.textContent = repo.full_name;
+  const owner = document.createElement("p");
+  owner.className = "modal-owner";
+  owner.textContent = "Owner: " + repo.owner.login;
+  titleBox.appendChild(name);
+  titleBox.appendChild(owner);
+  head.appendChild(avatar);
+  head.appendChild(titleBox);
+
+  const desc = document.createElement("p");
+  desc.className = "modal-desc";
+  desc.textContent = repo.description ? repo.description : "No description provided.";
+
+  const stats = document.createElement("div");
+  stats.className = "modal-stats";
+  const rows = [
+    "Stars: " + repo.stargazers_count.toLocaleString("en-IN"),
+    "Forks: " + repo.forks_count.toLocaleString("en-IN"),
+    "Watchers: " + repo.watchers_count.toLocaleString("en-IN"),
+    "Open Issues: " + repo.open_issues_count.toLocaleString("en-IN"),
+    "Primary Language: " + (repo.language ? repo.language : "Not specified"),
+    "Created Date: " + formatDate(repo.created_at)
+  ];
+  for (let i = 0; i < rows.length; i++) {
+    const span = document.createElement("span");
+    span.textContent = rows[i];
+    stats.appendChild(span);
+  }
+
+  const link = document.createElement("a");
+  link.className = "github-link";
+  link.href = repo.html_url;
+  link.target = "_blank";
+  link.rel = "noopener";
+  link.textContent = "View on GitHub";
+
+  modalContent.appendChild(head);
+  modalContent.appendChild(desc);
+  modalContent.appendChild(stats);
+  modalContent.appendChild(link);
+  repoModal.classList.remove("hidden");
+}
+
+function closeModal() {
+  repoModal.classList.add("hidden");
+}
+
+// Events
+searchForm.addEventListener("submit", function (event) {
+  event.preventDefault();
+  handleSearch();
+});
+
+languageFilter.addEventListener("change", function () {
+  state.language = languageFilter.value;
+  if (state.repositories.length > 0) {
+    displayRepositories();
+  }
+});
+
+sortFilter.addEventListener("change", function () {
+  state.sortBy = sortFilter.value;
+  if (state.repositories.length > 0) {
+    displayRepositories();
+  }
+});
+
+// One listener on the grid handles clicks for every card (event delegation).
+resultsGrid.addEventListener("click", function (event) {
+  const card = event.target.closest(".repo-card");
+  if (!card) {
+    return;
+  }
+  const id = Number(card.dataset.id);
+  for (let i = 0; i < state.repositories.length; i++) {
+    if (state.repositories[i].id === id) {
+      openModal(state.repositories[i]);
+      return;
+    }
+  }
+});
+
+closeModalBtn.addEventListener("click", closeModal);
+
+repoModal.addEventListener("click", function (event) {
+  if (event.target === repoModal) {
+    closeModal();
+  }
+});
+
+document.addEventListener("keydown", function (event) {
+  if (event.key === "Escape") {
+    closeModal();
+  }
+});

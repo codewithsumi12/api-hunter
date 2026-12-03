@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>API Hunter | GitHub Repository Search</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="header">
+    <h1>API Hunter</h1>
+    <p class="tagline">Search public GitHub repositories and explore them in detail.</p>
+
+    <form id="searchForm" class="search-form">
+      <input type="text" id="searchInput" placeholder="Search repositories, e.g. react" autocomplete="off">
+      <button type="submit" id="searchBtn">Search</button>
+    </form>
+
+    <div class="filters">
+      <label for="languageFilter">Language</label>
+      <select id="languageFilter">
+        <option value="All">All</option>
+        <option value="JavaScript">JavaScript</option>
+        <option value="Python">Python</option>
+        <option value="TypeScript">TypeScript</option>
+        <option value="Go">Go</option>
+        <option value="Rust">Rust</option>
+      </select>
+
+      <label for="sortFilter">Sort by</label>
+      <select id="sortFilter">
+        <option value="best">Best Match</option>
+        <option value="stars">Most Stars</option>
+        <option value="forks">Most Forks</option>
+        <option value="updated">Recently Updated</option>
+      </select>
+    </div>
+  </header>
+
+  <main class="main">
+    <div id="errorMessage" class="hidden"></div>
+    <p id="resultCount" class="result-count"></p>
+    <div id="resultsGrid" class="results-grid">
+      <p class="hint">Type a keyword above and press Search to see live repositories from GitHub.</p>
+    </div>
+  </main>
+
+  <div id="repoModal" class="modal hidden">
+    <div class="modal-box">
+      <button type="button" id="closeModalBtn" class="close-btn">Close</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>Data comes live from the GitHub REST API.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

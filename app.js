@@ -1,8 +1,8 @@
-// Sprint 3: The API Hunter
-// Search public GitHub repositories using the GitHub REST API.
-// Plain JavaScript only - fetch with async/await, no frameworks.
+// API Hunter - Sprint 3
+// Search GitHub repositories using the GitHub API.
+// I have used simple JavaScript only, no library.
 
-// State: everything the page knows lives in this one object.
+// All the data of the page is stored in this object.
 const state = {
   repositories: [],
   language: "All",
@@ -136,7 +136,11 @@ function displayRepositories() {
   }
 
   hideError();
-  resultCount.textContent = "Showing " + visible.length + " repositories";
+  if (visible.length === 1) {
+    resultCount.textContent = "Showing 1 repository";
+  } else {
+    resultCount.textContent = "Showing " + visible.length + " repositories";
+  }
   for (let i = 0; i < visible.length; i++) {
     resultsGrid.appendChild(buildRepoCard(visible[i]));
   }
